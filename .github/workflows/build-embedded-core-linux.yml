@@ -7,12 +7,16 @@ on:
         description: LLL-TAO commit to build
         required: true
         default: 9ac000957b34151f77a3cc12be80ea2ad77bbd90
+      nat_test_artifact_run:
+        description: Run ID of a linux-core artifact to test through routed NAT instead of building
+        required: false
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: ${{ inputs.nat_test_artifact_run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -50,3 +54,23 @@ jobs:
             core-source/dist/*.tar.gz
             core-source/dist/SHA256SUMS.txt
           if-no-files-found: error
+
+  routed-nat:
+    if: ${{ inputs.nat_test_artifact_run != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-core
+          path: candidate
+          run-id: ${{ inputs.nat_test_artifact_run }}
+          github-token: ${{ github.token }}
+      - name: Test two distinct peers through the same translated IPv4 address
+        run: |
+          chmod +x candidate/nexus-linux-x64
+          sudo unshare --net -- sh -c 'ip link set lo up && python3 .github/p2p-tls-nat-smoke.py candidate/nexus-linux-x64'
