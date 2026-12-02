@@ -78,7 +78,7 @@ jobs:
           name=nexus-node-tls-preview-2026-12-02-macos-x86_64
           mkdir -p "dist/$name"
           cp core/nexus-darwin-x64 "dist/$name/nexus"
-          cp COPYING docs/current/node/p2p-tls-integration-plan.md docs/current/mining/mining-server.md "dist/$name/"
+          cp COPYING.MD LICENSE docs/current/node/p2p-tls-integration-plan.md docs/current/mining/mining-server.md "dist/$name/"
           git rev-parse HEAD > "dist/$name/SOURCE_COMMIT.txt"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
           (cd dist && shasum -a 256 "$name.tar.gz" > SHA256SUMS.txt)
