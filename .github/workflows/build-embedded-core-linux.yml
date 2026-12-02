@@ -7,17 +7,12 @@ on:
         description: LLL-TAO commit to build
         required: true
         default: 9ac000957b34151f77a3cc12be80ea2ad77bbd90
-      artifact_run_id:
-        description: Run ID of a linux-core artifact built from core_ref
-        required: true
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   build:
-    if: ${{ inputs.artifact_run_id == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -34,37 +29,16 @@ jobs:
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work/core-source \
             quay.io/pypa/manylinux2014_x86_64@sha256:62eeff30ef134a85ec0f97109e008a319b0315ca5e8a6d754ee771556c02622a \
             bash /work/.github/build-embedded-core-linux.sh
-      - name: Upload core
-        uses: actions/upload-artifact@v4
-        with:
-          name: linux-core
-          path: core-source/core/
-          if-no-files-found: error
-
-  validate:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: NamecoinGithub/LLL-TAO
-          ref: ${{ inputs.core_ref }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: linux-core
-          path: candidate/
-          run-id: ${{ inputs.artifact_run_id }}
-          github-token: ${{ github.token }}
       - name: Validate and package the Linux preview
+        working-directory: core-source
         shell: bash
         run: |
           set -euxo pipefail
-          chmod +x candidate/nexus-linux-x64
-          sudo unshare --net -- sh -c 'ip link set lo up && python3 tests/smoke/legacy_tls_floor.py candidate/nexus-linux-x64'
-          sudo unshare --net -- sh -c 'ip link set lo up && python3 tests/smoke/p2p_tls.py candidate/nexus-linux-x64'
+          sudo unshare --net -- sh -c 'ip link set lo up && python3 tests/smoke/legacy_tls_floor.py core/nexus-linux-x64'
+          sudo unshare --net -- sh -c 'ip link set lo up && python3 tests/smoke/p2p_tls.py core/nexus-linux-x64'
           name=nexus-node-tls-preview-2026-12-02-linux-x86_64
           mkdir -p "dist/$name"
-          cp candidate/nexus-linux-x64 "dist/$name/nexus"
+          cp core/nexus-linux-x64 "dist/$name/nexus"
           cp COPYING docs/current/node/p2p-tls-integration-plan.md docs/current/mining/mining-server.md "dist/$name/"
           git rev-parse HEAD > "dist/$name/SOURCE_COMMIT.txt"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
@@ -73,6 +47,6 @@ jobs:
         with:
           name: nexus-tls-preview-linux-x86_64
           path: |
-            dist/*.tar.gz
-            dist/SHA256SUMS.txt
+            core-source/dist/*.tar.gz
+            core-source/dist/SHA256SUMS.txt
           if-no-files-found: error

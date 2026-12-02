@@ -7,17 +7,12 @@ on:
         description: LLL-TAO commit to build
         required: true
         default: 9ac000957b34151f77a3cc12be80ea2ad77bbd90
-      artifact_run_id:
-        description: Run ID of a macos-core artifact built from core_ref
-        required: true
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   build:
-    if: ${{ inputs.artifact_run_id == '' }}
     runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
@@ -74,28 +69,24 @@ jobs:
           otool -L core/nexus-darwin-x64
           otool -l core/nexus-darwin-x64 | grep -A5 LC_VERSION_MIN_MACOSX
           file core/nexus-darwin-x64
+      - name: Run native Tritium peer TLS smoke
+        run: python3 tests/smoke/p2p_tls.py core/nexus-darwin-x64
+      - name: Package the macOS preview
+        shell: bash
+        run: |
+          set -euxo pipefail
+          name=nexus-node-tls-preview-2026-12-02-macos-x86_64
+          mkdir -p "dist/$name"
+          cp core/nexus-darwin-x64 "dist/$name/nexus"
+          cp COPYING docs/current/node/p2p-tls-integration-plan.md docs/current/mining/mining-server.md "dist/$name/"
+          git rev-parse HEAD > "dist/$name/SOURCE_COMMIT.txt"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          (cd dist && shasum -a 256 "$name.tar.gz" > SHA256SUMS.txt)
       - name: Upload core
         uses: actions/upload-artifact@v4
         with:
-          name: macos-core
-          path: core/
+          name: nexus-tls-preview-macos-x86_64
+          path: |
+            dist/*.tar.gz
+            dist/SHA256SUMS.txt
           if-no-files-found: error
-
-  validate:
-    runs-on: macos-15-intel
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: NamecoinGithub/LLL-TAO
-          ref: ${{ inputs.core_ref }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: macos-core
-          path: core/
-          run-id: ${{ inputs.artifact_run_id }}
-          github-token: ${{ github.token }}
-      - name: Run native Tritium peer TLS smoke
-        run: |
-          chmod +x core/nexus-darwin-x64
-          python3 tests/smoke/p2p_tls.py core/nexus-darwin-x64
