@@ -103,7 +103,8 @@ def main(binary):
                     "-s", "192.168.100.0/22", "-j", "SNAT", "--to-source", TRANSLATED)
             command(*enter(secure), "ping", "-c", "1", "-W", "2", ENDPOINT)
 
-            listen = ("-p2ptls=1", "-p2ptlsport=19777", "-port=19778")
+            listen = ("-p2ptls=1", "-p2ptlsport=19777", "-port=19778",
+                      f"-llpallowip={TRANSLATED}:19777", f"-llpallowip={TRANSLATED}:19778")
             dial = ("-listen=0", "-p2ptls=1", f"-connect={ENDPOINT}:19777")
             with node(server, root, "server", binary, *listen):
                 with node(secure, root, "tls", binary, *dial):
