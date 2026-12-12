@@ -26,6 +26,13 @@ curl -fsSL -o /tmp/db.tar.gz https://download.oracle.com/berkeley-db/db-5.3.28.t
 echo 'e0a992d740709892e81f9d93f06daf305cf73fb81b545afe72478043172c3628  /tmp/db.tar.gz' | sha256sum -c
 tar -xf /tmp/db.tar.gz -C /tmp
 sed -i 's/__atomic_compare_exchange/__atomic_compare_exchange_db/g' /tmp/db-5.3.28/src/dbinc/atomic.h
+if [[ "$core_name" == nexus-linux-arm64 ]]; then
+  config_base=https://raw.githubusercontent.com/gcc-mirror/gcc/c891d8dc23e1a46ad9f3e757d09e57b500d40044
+  curl -fsSL "$config_base/config.guess" -o /tmp/db-5.3.28/dist/config.guess
+  curl -fsSL "$config_base/config.sub" -o /tmp/db-5.3.28/dist/config.sub
+  echo '7d1e3c79b86de601c3a0457855ab854dffd15163f53c91edac54a7be2e9c931b  /tmp/db-5.3.28/dist/config.guess' | sha256sum -c
+  echo '71b8d73e46e0c31b1dc91ba5306f5ef0af009273b3bb283f31d8dad69666fa9e  /tmp/db-5.3.28/dist/config.sub' | sha256sum -c
+fi
 cd /tmp/db-5.3.28/build_unix
 ../dist/configure --prefix=/tmp/bdb --enable-cxx --disable-shared --enable-static
 make -j2
