@@ -213,7 +213,18 @@ export default function NexusApiConsole() {
   };
 
   return (
-    <RequireCoreConnected>
+    <RequireCoreConnected
+      disconnectedContent={
+        <div style={{ textAlign: 'center' }}>
+          <Button skin="hyperlink" onClick={() => openModal(APIDocModal)}>
+            {__('Connection troubleshooting and API documentation')}
+          </Button>
+          <div>
+            {__('Select Overview, then Connection problems after power loss.')}
+          </div>
+        </div>
+      }
+    >
       <TerminalContent>
         <Console>
           <ConsoleInput>
