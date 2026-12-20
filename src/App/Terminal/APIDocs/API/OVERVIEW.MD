@@ -62,7 +62,7 @@ settings.
 
 If possible, before the first restart after an outage, make a private copy of
 the entire Core data directory while Core is stopped. This preserves startup
-recovery evidence and any wallet files.
+recovery evidence and local node data.
 
 1. Allow Core time to start. Check the displayed connection error, disk space,
    disk health, and **Settings > Core**. For Remote Core, check the separately
@@ -73,9 +73,10 @@ recovery evidence and any wallet files.
    wrong or reset them solely because the node is not synchronized.
 3. Before any repair, fully quit the wallet and confirm its Core process has
    stopped. Preserve a private copy of the complete Core data directory,
-   including any `wallet.dat` and `nexus.conf`. Never delete or overwrite the
-   original or share it publicly. Keep your username, password, PIN, and any
-   configured recovery phrase securely backed up separately.
+   including `nexus.conf`. Never delete or overwrite the original or share it
+   publicly. Current signature-chain accounts do not use `wallet.dat`; securely
+   back up your username, password, PIN, and any configured recovery phrase
+   separately. Preserve any historical legacy wallet files privately.
 4. Check the Core log for the first startup or database error. For an embedded
    mainnet full node it is `log/0.log` inside **Settings > Core > Embedded Core >
    Core Data Directory**. A remote node has its own data and logs. Review and

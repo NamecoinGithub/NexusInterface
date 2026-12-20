@@ -17,19 +17,21 @@ that a blockchain resync is necessary.
   macOS, and `%APPDATA%\Nexus` on Windows. A Remote Core has a separate data
   directory on its own machine.
 - With the relevant Core stopped, make a complete, consistent copy of its data
-  directory to separate storage. Preserve `wallet.dat` if present (it can
-  contain legacy wallet keys), `nexus.conf`, and all other files together; do
-  not copy a live database and assume it is consistent. Repeat and check your
-  backups. The Interface's backup-directory setting alone is not proof that a
-  current Core data backup exists.
+  directory to separate storage to preserve the local blockchain database,
+  configuration, and recovery evidence. Do not copy a live database and assume
+  it is consistent. Repeat and check your backups. The Interface's
+  backup-directory setting alone is not proof that a current Core data backup
+  exists.
 - Store your signature-chain username, password, PIN, and any configured
   recovery phrase securely and separately from the computer. While logged in,
   **User > menu > Set recovery phrase** can configure a recovery phrase for
-  password and PIN recovery. A data-directory backup is not a substitute for
-  these credentials, and a recovery phrase is not a backup of `wallet.dat`.
-- Restrict access to all backups: `wallet.dat`, configuration, and account
-  credentials can contain sensitive material. Never publish them or send them
-  to someone offering support.
+  password and PIN recovery. Current signature-chain accounts do not use
+  `wallet.dat`; a Core data backup is not a substitute for these credentials.
+- Restrict access to all backups: configuration and account credentials can
+  contain sensitive material. Never publish them or send them to someone
+  offering support. Historical, unmigrated legacy wallets are separate from
+  current signature-chain accounts; if an old `wallet.dat` exists, preserve it
+  privately rather than deleting it.
 
 ## Diagnose after an outage
 
@@ -57,8 +59,8 @@ otherwise help diagnose or recover the problem. Keep the copy private.
    information: inspect and redact them before sharing.
 4. If the problem persists, fully quit the wallet, confirm Core has stopped,
    and preserve a private copy of the entire affected directory before trying
-   repair, restore, bootstrap, or resynchronization. Do not delete `wallet.dat`,
-   `nexus.conf`, or the existing directory. Do not mix individual database
+   repair, restore, bootstrap, or resynchronization. Do not delete `nexus.conf`
+   or the existing directory. Do not mix individual database
    files from different backups or restore over your only copy. Ask a
    knowledgeable maintainer to interpret the error and recommend a
    version-specific recovery procedure; a full-node resync may be needed for a
@@ -73,4 +75,4 @@ nodes should not use it as an outage-recovery shortcut.
 When requesting help, provide the sanitized first error, whether Core is
 embedded or remote, full or lite, the network, versions, and whether peers and
 sync progress are visible. Never include a password, PIN, recovery phrase,
-`wallet.dat`, or unredacted `nexus.conf`.
+historical wallet files, or unredacted `nexus.conf`.
