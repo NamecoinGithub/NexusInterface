@@ -75,6 +75,52 @@ function deferred() {
 
 const flush = async () => { await Promise.resolve(); await Promise.resolve(); };
 
+test('Core connection gate keeps offline documentation accessible without exposing console commands', () => {
+  let connected = false;
+  const gate = loadModule('src/shared/components/RequireCoreConnected.tsx', {
+    'components/CoreStatus': 'CoreStatus',
+    'components/WaitingMessage': 'WaitingMessage',
+    'lib/coreInfo': { useCoreConnected: () => connected },
+  }).default;
+  const help = { type: 'help' };
+  const consoleContent = { type: 'console' };
+  const offline = gate({ children: consoleContent, disconnectedContent: help });
+  assert.ok(findElement(offline, (element) => element.type === 'CoreStatus'));
+  assert.equal(findElement(offline, (element) => element === help), help);
+  assert.equal(findElement(offline, (element) => element === consoleContent), undefined);
+  connected = true;
+  assert.equal(gate({ children: consoleContent, disconnectedContent: help }), consoleContent);
+});
+
+test('offline API documentation button opens the packaged API reference', () => {
+  const hooks = hookHarness();
+  const apiDocs = () => {};
+  let opened;
+  const consoleModule = loadModule('src/App/Terminal/NexusApiConsole.tsx', {
+    react: hooks.react,
+    jotai: { useAtomValue: () => ({ consoleCliSyntax: false }) },
+    '@emotion/styled': { __esModule: true, default: styled },
+    'components/Button': 'Button',
+    'components/Select': 'Select',
+    'components/TextField': { MultilineTextField: 'MultilineTextField' },
+    'components/RequireCoreConnected': 'RequireCoreConnected',
+    'lib/api': {},
+    'lib/ui': { openModal: (modal) => { opened = modal; } },
+    'lib/settings': { settingsAtom: {} },
+    'icons/documents.svg': '',
+    'components/Tooltip': { Trigger: 'Tooltip' },
+    'components/Icon': 'Icon',
+    './atoms': { useConsoleTab: () => {} },
+    './APIDocs/ApiDocModal': apiDocs,
+  });
+  const tree = hooks.instance().render(consoleModule.default);
+  const button = findElement(tree.props.disconnectedContent, (element) =>
+    element.type === 'Button');
+  assert.equal(button.props.children, 'Connection troubleshooting and API documentation');
+  button.props.onClick();
+  assert.equal(opened, apiDocs);
+});
+
 test('virtual keyboard delivers text to the current field handler and unsubscribes', () => {
   const hooks = hookHarness();
   let listener;

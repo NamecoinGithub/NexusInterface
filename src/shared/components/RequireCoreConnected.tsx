@@ -5,15 +5,20 @@ import { ReactNode } from 'react';
 
 export default function RequireCoreConnected({
   children,
+  disconnectedContent,
 }: {
   children: ReactNode;
+  disconnectedContent?: ReactNode;
 }) {
   const coreConnected = useCoreConnected();
   return coreConnected ? (
     children
   ) : (
-    <WaitingMessage>
-      <CoreStatus />
-    </WaitingMessage>
+    <>
+      <WaitingMessage>
+        <CoreStatus />
+      </WaitingMessage>
+      {disconnectedContent}
+    </>
   );
 }

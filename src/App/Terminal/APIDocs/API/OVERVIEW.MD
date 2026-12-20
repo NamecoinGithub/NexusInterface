@@ -51,6 +51,47 @@ Use lowercase endpoint paths.
 
 # `Error Handling`
 
+## Connection problems after power loss
+
+An outage can interrupt Core writes, but a connection error alone does **not**
+prove database corruption or mean a blockchain resync is required. Core API
+reachability, peer connections, and synchronization are separate states. A
+transport error such as connection refused or timeout is not an API error code
+and can also mean Core is still starting, stopped, or using different connection
+settings.
+
+If possible, before the first restart after an outage, make a private copy of
+the entire Core data directory while Core is stopped. This preserves startup
+recovery evidence and local node data.
+
+1. Allow Core time to start. Check the displayed connection error, disk space,
+   disk health, and **Settings > Core**. For Remote Core, check the separately
+   managed node and its API address, port, and settings. Do not share passwords.
+2. If connected, check the overview Connections tooltip for peers and sync.
+   Wait for synchronization before interpreting missing accounts or balances.
+   The login errors below may have other causes; do not assume credentials are
+   wrong or reset them solely because the node is not synchronized.
+3. Before any repair, fully quit the wallet and confirm its Core process has
+   stopped. Preserve a private copy of the complete Core data directory,
+   including `nexus.conf`. Never delete or overwrite the original or share it
+   publicly. Current signature-chain accounts do not use `wallet.dat`; securely
+   back up your username, password, PIN, and any configured recovery phrase
+   separately. Preserve any historical legacy wallet files privately.
+4. Check the Core log for the first startup or database error. For an embedded
+   mainnet full node it is `log/0.log` inside **Settings > Core > Embedded Core >
+   Core Data Directory**. A remote node has its own data and logs. Review and
+   redact logs before sharing them. If a database issue is confirmed, ask a
+   knowledgeable maintainer for version-specific recovery or a full resync;
+   preserve the original first. The **Resync database** button applies only to
+   lite mode; it is not a full-node staking recovery button.
+
+For detailed backup and recovery precautions see `docs/Power-Loss-Recovery.md`
+in the Nexus Interface repository. The in-app Core output view only tails new
+output after a connection, so inspect the log file directly if Core never
+connects.
+
+## API errors
+
 In the event that an API call results in an error, a JSON object will be returned with the following format:
 ```
 {

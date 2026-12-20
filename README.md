@@ -81,6 +81,9 @@ The wallet does not automatically restart Core or reset its peer records. The
 former "Clear peer connections" action has been removed because it did not clear
 them. Peer discovery and recovery are Core responsibilities.
 
+For backup precautions and troubleshooting after an unexpected shutdown, see
+[Power-loss recovery and connection errors](docs/Power-Loss-Recovery.md).
+
 ## License
 
 Nexus is released under the terms of the MIT license. See [COPYING](COPYING.MD) for more

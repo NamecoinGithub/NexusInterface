@@ -5,6 +5,7 @@
 - [Release notes](../CHANGELOG.md)
 - [Node configuration and mining](../README.md#node-configuration-and-mining)
 - [Connection diagnostics](../README.md#connection-diagnostics)
+- [Power-loss recovery and connection errors](Power-Loss-Recovery.md)
 - [Linux installation and Debian packaging](Linux-FAQ.md)
 - [Custom themes](Themes.md)
 - [Usage analytics and opt-out](AnalyticPolicyStatment.md)
