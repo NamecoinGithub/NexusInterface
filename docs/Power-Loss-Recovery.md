@@ -56,7 +56,9 @@ otherwise help diagnose or recover the problem. Keep the copy private.
    a Remote Core keeps its own log. **Console > Core output** tails new output
    after a connection and may be empty when startup never connects, so read the
    file directly in that case. Logs and configuration may contain private
-   information: inspect and redact them before sharing.
+   information: inspect and redact them before sharing. Messages such as
+   `transaction journal detected` or `failed to erase from keychain` can help
+   identify a recovery problem, but do not by themselves establish the cause.
 4. If the problem persists, fully quit the wallet, confirm Core has stopped,
    and preserve a private copy of the entire affected directory before trying
    repair, restore, bootstrap, or resynchronization. Do not delete `nexus.conf`
